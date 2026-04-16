@@ -26,11 +26,11 @@ Full architectural rationale lives in [`FRONTEND_TRD.md`](./FRONTEND_TRD.md).
 
 **Server vs client state.** TanStack Query owns everything that came from the API. Zustand owns only auth + theme. No duplicated state. Filters live in the URL, not in a store — shareable, refresh-safe.
 
-**Cache keys.** A single typed factory in `src/api/queryKeys.ts`. Task mutations invalidate with a prefix match (`['tasks', 'project', projectId]`) so every filter variant is invalidated at once. The `useProject` detail query is also invalidated on task mutations because it embeds `tasks[]` inline.
+**Cache keys.** A single typed factory in `frontend/src/api/queryKeys.ts`. Task mutations invalidate with a prefix match (`['tasks', 'project', projectId]`) so every filter variant is invalidated at once. The `useProject` detail query is also invalidated on task mutations because it embeds `tasks[]` inline.
 
 **Kanban data flow.** `useTasks(projectId, filters)` drives the board. `useProject(id)` is used for project metadata and seeds `useTasks` via `placeholderData` on first mount — no duplicate network request when no filters are active.
 
-**Auth boot.** `init()` runs synchronously in `main.tsx` before React mounts. It reads the cookie + localStorage, verifies the JWT's `exp` claim, and hydrates the store. Because it's synchronous, `ProtectedRoute` is a pure gate — no loading flicker, no `isInitialized` flag.
+**Auth boot.** `init()` runs synchronously in `frontend/src/main.tsx` before React mounts. It reads the cookie + localStorage, verifies the JWT's `exp` claim, and hydrates the store. Because it's synchronous, `ProtectedRoute` is a pure gate — no loading flicker, no `isInitialized` flag.
 
 **Axios interceptor.** Centralizes error normalization (into an `ApiError` type) and handles 401s in one place — logout + redirect, guarded against redirect storms from concurrent 401s.
 
@@ -63,6 +63,7 @@ MSW starts automatically inside the container (`VITE_ENABLE_MOCKS=true` is the d
 ```bash
 nvm use           # if you have nvm — pinned to 22.22.1
 cp .env.example .env
+cd frontend
 npm install
 npm run dev
 # App at http://localhost:3000
@@ -71,17 +72,19 @@ npm run dev
 ### Production build
 
 ```bash
+nvm use           # if you have nvm — pinned to 22.22.1
+cd frontend
 npm run build     # tsc -b && vite build
 npm run preview   # preview production build locally
 ```
 
 ## 4. Running Migrations
 
-Not applicable. This is a frontend-only submission — there is no database. All data is mocked in-browser via MSW v2 (`src/mocks/handlers.ts`). Mock data is seeded on service worker start and resets on page refresh.
+Not applicable. This is a frontend-only submission — there is no database. All data is mocked in-browser via MSW v2 (`frontend/src/mocks/handlers.ts`). Mock data is seeded on service worker start and resets on page refresh.
 
 ## 5. Test Credentials
 
-The seeded user in `src/mocks/data.ts`:
+The seeded user in `frontend/src/mocks/data.ts`:
 
 ```
 Email:    test@example.com
@@ -92,7 +95,7 @@ Two additional seeded users (`alex@example.com`, `priya@example.com`, same passw
 
 ## 6. API Reference
 
-The frontend talks to the spec defined in the original assignment's Appendix A. All MSW handlers live in [`src/mocks/handlers.ts`](./src/mocks/handlers.ts) and implement that spec exactly.
+The frontend talks to the spec defined in the original assignment's Appendix A. All MSW handlers live in [`frontend/src/mocks/handlers.ts`](./frontend/src/mocks/handlers.ts) and implement that spec exactly.
 
 | Method | Path | Auth | Notes |
 |---|---|---|---|

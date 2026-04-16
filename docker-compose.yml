@@ -1,7 +1,7 @@
 services:
   frontend:
     build:
-      context: .
+      context: ./frontend
       dockerfile: Dockerfile
       args:
         VITE_ENABLE_MOCKS: ${VITE_ENABLE_MOCKS:-true}
